@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://earthy-pest-nepal.onrender.com/sitemap.xml
