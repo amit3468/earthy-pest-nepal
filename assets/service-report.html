@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Service Report & Invoice — Earthy Pest Services Nepal</title>
+<style>
+  body{font-family:'Inter',Arial,sans-serif;color:#0D2217;background:#F4F9F5;margin:0;padding:28px}
+  .sheet{max-width:780px;margin:0 auto;background:#fff;padding:36px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+  .top{display:flex;justify-content:space-between;border-bottom:3px solid #0B4F30;padding-bottom:14px;margin-bottom:20px}
+  h1{margin:0;font-size:1.3rem;color:#073B24}
+  .badge{background:#B7E04A;color:#042416;padding:5px 12px;border-radius:99px;font-weight:800;font-size:.72rem}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .field{border:1px solid #DCE7DF;border-radius:10px;padding:10px 12px;background:#FAFDF9}
+  .field label{display:block;font-size:.7rem;text-transform:uppercase;color:#6E8276;font-weight:700;margin-bottom:3px}
+  .val{font-size:.92rem;font-weight:600;min-height:20px;outline:none}
+  .actions{max-width:780px;margin:14px auto;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  button{border:none;padding:10px 18px;border-radius:99px;font-weight:700;cursor:pointer}
+  .b1{background:#0B4F30;color:#fff}.b2{background:#25D366;color:#fff}
+  @media print{body{background:#fff;padding:0}.sheet{box-shadow:none;padding:16px}.actions{display:none}}
+</style>
+</head>
+<body>
+<div class="actions">
+  <button class="b2" onclick="sendWA()">💬 Send Summary on WhatsApp</button>
+  <button class="b1" onclick="window.print()">🖨️ Print / Save PDF</button>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="top">
+    <div>
+      <h1>Earthy Pest Services Nepal</h1>
+      <div style="font-size:.8rem;color:#465B50">Milanchowk, Butwal · +977-98XXXXXXXX</div>
+    </div>
+    <span class="badge">Service Report / Invoice</span>
+  </div>
+
+  <div class="row">
+    <div class="field"><label>Job No.</label><div class="val" contenteditable="true">EPS-2082-001</div></div>
+    <div class="field"><label>Date</label><div class="val" contenteditable="true">2026-12-27</div></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Client Name</label><div class="val" contenteditable="true">Client Name</div></div>
+    <div class="field"><label>Phone</label><div class="val" contenteditable="true">98XXXXXXXX</div></div>
+  </div>
+  <div class="field" style="margin-bottom:12px"><label>Address / Area</label><div class="val" contenteditable="true">Milanchowk, Butwal</div></div>
+
+  <div class="row">
+    <div class="field"><label>Pest / Service</label><div class="val" contenteditable="true">Cockroach / Termite Control</div></div>
+    <div class="field"><label>Method</label><div class="val" contenteditable="true">Gel Bait + Residual / Drilling Injection</div></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Chemical Used (Nepal Reg.)</label><div class="val" contenteditable="true">Chemical name & Reg. No.</div></div>
+    <div class="field"><label>Re-entry Time</label><div class="val" contenteditable="true">2–4 Hours</div></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Guarantee Period</label><div class="val" contenteditable="true">3 Months</div></div>
+    <div class="field"><label>Next Follow-up Date</label><div class="val" contenteditable="true">2027-03-27</div></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Technician Name</label><div class="val" contenteditable="true">Technician</div></div>
+    <div class="field"><label>Total Amount (NPR)</label><div class="val" contenteditable="true">3,000</div></div>
+  </div>
+  <div class="field"><label>Notes / Safety Advice</label><div class="val" contenteditable="true">Keep area ventilated. Wipe food surfaces before cooking.</div></div>
+</div>
+
+<script>
+function sendWA(){
+  const txt = document.getElementById('sheet').innerText.slice(0, 1200);
+  window.open('https://wa.me/9779800000000?text=' + encodeURIComponent(txt), '_blank');
+}
+</script>
+</body>
+</html>
