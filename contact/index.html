@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Contact & Book Free Inspection | Earthy Pest Services Nepal, Milanchowk Butwal</title>
+<title>Contact & Book Free Inspection | Earthy Pest Services Nepal, Butwal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
@@ -17,10 +17,10 @@
         <div class="brand-text"><strong>Earthy Pest Services</strong><span>Nepal · Milanchowk, Butwal</span></div>
       </a>
       <ul class="nav-links" id="navLinks">
-        <li><a href="/">Home</a></li>
-        <li><a href="/termite/">Termite Control</a></li>
-        <li><a href="/commercial/">Commercial AMC</a></li>
-        <li><a href="/contact/" class="active">Contact</a></li>
+        <li><a href="/" data-en="Home" data-ne="गृहपृष्ठ">Home</a></li>
+        <li><a href="/termite/" data-en="Termite" data-ne="उदमुसा">Termite</a></li>
+        <li><a href="/commercial/" data-en="Commercial" data-ne="व्यावसायिक">Commercial</a></li>
+        <li><a href="/contact/" class="active" data-en="Contact" data-ne="सम्पर्क">Contact</a></li>
       </ul>
       <div class="nav-actions">
         <button class="lang-btn" type="button">🇳🇵 नेपाली</button>
@@ -43,14 +43,25 @@
     <div class="contact-grid">
       <div>
         <h3 style="font-size:1.3rem;margin-bottom:14px" data-en="Direct Contact" data-ne="सिधा सम्पर्क">Direct Contact</h3>
-        <p style="margin-bottom:18px">📍 Milanchowk, Butwal, Rupandehi, Nepal</p>
-        <p style="margin-bottom:12px">📞 <a href="#" data-tel style="color:var(--g800);font-weight:700"><span data-phone></span></a></p>
-        <p style="margin-bottom:12px">💬 <a href="#" data-wa style="color:var(--g800);font-weight:700">WhatsApp Enquiry</a></p>
-        <p style="margin-bottom:12px">✉️ <a href="#" data-email style="color:var(--g800);font-weight:700"><span data-email-text></span></a></p>
-        <p style="font-size:.85rem;margin-top:16px" data-licence></p>
-
-        <div class="map-wrap" style="height:260px;margin-top:24px;border-radius:16px;overflow:hidden;border:1px solid var(--line)">
-          <iframe src="https://www.google.com/maps?q=Milanchowk,+Butwal,+Nepal&output=embed" style="width:100%;height:100%;border:0" loading="lazy"></iframe>
+        <div class="c-item">
+          <div class="c-ico"><svg class="ico"><use href="#i-pin"/></svg></div>
+          <div><strong>Office</strong><span>Milanchowk, Butwal, Rupandehi</span></div>
+        </div>
+        <div class="c-item">
+          <div class="c-ico"><svg class="ico"><use href="#i-phone"/></svg></div>
+          <div><strong>Phone / WhatsApp</strong><a href="#" data-tel><span data-phone></span></a></div>
+        </div>
+        <div class="c-item">
+          <div class="c-ico"><svg class="ico"><use href="#i-mail"/></svg></div>
+          <div><strong>Email</strong><a href="#" data-email><span data-email-text></span></a></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0">
+          <a href="#" data-wa class="btn btn-wa btn-sm">WhatsApp</a>
+          <a href="#" data-viber class="btn btn-viber btn-sm">Viber</a>
+        </div>
+        <p style="font-size:.85rem" data-licence></p>
+        <div class="map-wrap" style="margin-top:22px;height:250px">
+          <iframe src="https://www.google.com/maps?q=Milanchowk,+Butwal,+Nepal&output=embed" loading="lazy"></iframe>
         </div>
       </div>
 
@@ -75,7 +86,13 @@
               </select>
             </div>
             <div class="fg">
-              <label data-en="Preferred Visit Time" data-ne="इच्छित समय">Preferred Visit Time</label>
+              <label data-en="Preferred Date" data-ne="इच्छित मिति">Preferred Date</label>
+              <input type="date" name="preferredDate">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="fg">
+              <label data-en="Preferred Time Slot" data-ne="इच्छित समय">Preferred Time Slot</label>
               <select name="preferredTime">
                 <option>Morning (7 AM – 12 PM)</option>
                 <option>Afternoon (12 PM – 4 PM)</option>
@@ -83,8 +100,8 @@
                 <option>Any time</option>
               </select>
             </div>
+            <div class="fg"><label data-en="Property Address / Area *" data-ne="ठेगाना / क्षेत्र *">Property Address / Area *</label><input type="text" name="address" placeholder="Milanchowk, Butwal" required></div>
           </div>
-          <div class="fg"><label data-en="Property Address / Area *" data-ne="ठेगाना / क्षेत्र *">Property Address / Area *</label><input type="text" name="address" placeholder="Milanchowk, Butwal" required></div>
           <div class="fg"><label data-en="Describe Your Pest Issue" data-ne="कीराको समस्या विवरण">Describe Your Pest Issue</label><textarea name="message"></textarea></div>
           <button type="submit" class="btn btn-primary" style="width:100%" data-en="Send Booking Request" data-ne="बुकिंग अनुरोध पठाउनुहोस्">Send Booking Request</button>
         </form>
@@ -95,9 +112,10 @@
 
 <footer><div class="container"><div class="f-bottom"><span>© <span id="year"></span> Earthy Pest Services Nepal</span><a href="/" style="color:var(--lime)">Home</a></div></div></footer>
 <div class="mobile-bar">
-  <a href="#" data-tel class="mb-call">📞 Call</a>
-  <a href="#" data-wa class="mb-wa">💬 WA</a>
-  <a href="/" class="mb-book">🌐 Home</a>
+  <a href="#" data-tel class="mb-call">Call</a>
+  <a href="#" data-wa class="mb-wa">WA</a>
+  <a href="#" data-viber class="mb-viber">Viber</a>
+  <a href="/" class="mb-book">Home</a>
 </div>
 <div class="toast" id="toast"></div>
 <script src="/assets/app.js"></script>
