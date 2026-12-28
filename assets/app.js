@@ -6,13 +6,15 @@ const CONFIG = {
   phoneDisplay: "+977-98XXXXXXXX",
   phoneTel: "+9779800000000",
   whatsappNumber: "9779800000000",
+  viberNumber: "+9779800000000",
   email: "info@earthy-pest-nepal.com",
-  formspreeEndpoint: "", // optional: "https://formspree.io/f/xxxx"
-  licenceTextEn: "Lumbini Province Pesticide Licence (Registered Process)",
-  licenceTextNe: "लुम्बिनी प्रदेश विषादी इजाजतपत्र (दर्ता प्रक्रियामा)"
+  formspreeEndpoint: "", // Optional: "https://formspree.io/f/xxxx"
+  licenceTextEn: "Lumbini Province Pesticide Licence (Application / Registered Process)",
+  licenceTextNe: "लुम्बिनी प्रदेश विषादी इजाजतपत्र (दर्ता / प्रक्रियामा)",
+  googleReviewUrl: "https://g.page/r/YOUR_GOOGLE_REVIEW_LINK"
 };
 
-// ---------- Bilingual Engine (A) ----------
+// ---------- Bilingual Engine ----------
 function applyLang(lang){
   const l = lang === 'ne' ? 'ne' : 'en';
   localStorage.setItem('ep_lang', l);
@@ -28,8 +30,15 @@ function applyLang(lang){
   document.querySelectorAll('[data-en-opt],[data-ne-opt]').forEach(el => {
     el.textContent = el.getAttribute(l === 'ne' ? 'data-ne-opt' : 'data-en-opt');
   });
-  document.querySelectorAll('.lang-btn').forEach(b => b.textContent = l === 'ne' ? '🇬🇧 EN' : '🇳🇵 नेपाली');
-  document.querySelectorAll('[data-licence]').forEach(el => el.textContent = l === 'ne' ? CONFIG.licenceTextNe : CONFIG.licenceTextEn);
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.textContent = l === 'ne' ? '🇬🇧 EN' : '🇳🇵 नेपाली';
+  });
+  document.querySelectorAll('[data-licence]').forEach(el => {
+    el.textContent = l === 'ne' ? CONFIG.licenceTextNe : CONFIG.licenceTextEn;
+  });
+  // Re-render dynamic panels
+  if(typeof renderPest === 'function') renderPest(window.__activePest || 'termite');
+  if(typeof computeEstimate === 'function') computeEstimate();
 }
 
 function initLang(){
@@ -42,7 +51,7 @@ function initLang(){
   applyLang(localStorage.getItem('ep_lang') || 'en');
 }
 
-// ---------- Contact Binding ----------
+// ---------- Contact + Viber Binding ----------
 function bindContacts(){
   document.querySelectorAll('[data-phone]').forEach(el => el.textContent = CONFIG.phoneDisplay);
   document.querySelectorAll('[data-tel]').forEach(el => el.setAttribute('href', 'tel:' + CONFIG.phoneTel));
@@ -54,6 +63,10 @@ function bindContacts(){
     el.setAttribute('target', '_blank');
     el.setAttribute('rel', 'noopener');
   });
+  document.querySelectorAll('[data-viber]').forEach(el => {
+    el.setAttribute('href', 'viber://chat?number=' + encodeURIComponent(CONFIG.viberNumber));
+  });
+  document.querySelectorAll('[data-review-link]').forEach(el => el.setAttribute('href', CONFIG.googleReviewUrl));
   const yr = document.getElementById('year');
   if(yr) yr.textContent = new Date().getFullYear();
 }
@@ -70,6 +83,14 @@ function showToast(msg){
 // ---------- Forms -> Formspree or WhatsApp Fallback ----------
 function initForms(){
   document.querySelectorAll('.js-form').forEach(form => {
+    // Set default min date to today
+    const dateInput = form.querySelector('input[type="date"]');
+    if(dateInput && !dateInput.value){
+      const d = new Date();
+      dateInput.min = d.toISOString().split('T')[0];
+      dateInput.value = d.toISOString().split('T')[0];
+    }
+
     form.addEventListener('submit', e => {
       e.preventDefault();
       const fd = new FormData(form);
@@ -85,6 +106,7 @@ function initForms(){
     });
   });
 }
+
 function openWa(data){
   const lang = localStorage.getItem('ep_lang') || 'en';
   const header = lang === 'ne'
@@ -96,6 +118,7 @@ function openWa(data){
     `Phone / फोन: ${data.phone || '-'}`,
     `Service / सेवा: ${data.service || '-'}`,
     `Area / ठेगाना: ${data.address || data.area || '-'}`,
+    data.preferredDate ? `Preferred Date: ${data.preferredDate}` : '',
     data.preferredTime ? `Preferred Time: ${data.preferredTime}` : '',
     data.message ? `Details: ${data.message}` : ''
   ].filter(Boolean).join('\n');
@@ -103,60 +126,66 @@ function openWa(data){
   setTimeout(()=>window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(lines)}`, '_blank'), 350);
 }
 
-// ---------- Instant Price Estimator (D) ----------
-function initEstimator(){
+// ---------- Instant Price Estimator ----------
+function computeEstimate(){
   const form = document.getElementById('estForm');
   if(!form) return;
 
-  function compute(){
-    const prop = parseFloat(form.prop.value || 0);
-    const size = parseFloat(form.size.value || 0);
-    const service = form.service.value;
-    const plan = parseFloat(form.plan.value || 1);
+  const prop = parseFloat(form.prop.value || 1);
+  const size = parseFloat(form.size.value || 3200);
+  const service = form.service.value;
+  const plan = parseFloat(form.plan.value || 1);
 
-    const base = prop * size;
-    const svcRate = {
-      termite: 1.6,
-      cockroach: 0.75,
-      mosquito: 0.6,
-      rodent: 0.7,
-      bedbug: 1.15,
-      fullhome: 1.35,
-      commercial: 1.8
-    }[service] || 1;
+  const base = prop * size;
+  const svcRate = {
+    termite: 1.6,
+    cockroach: 0.75,
+    mosquito: 0.6,
+    rodent: 0.7,
+    bedbug: 1.15,
+    fullhome: 1.35
+  }[service] || 1;
 
-    let low = Math.round((base * svcRate * plan) / 100) * 100;
-    let high = Math.round((low * 1.42) / 100) * 100;
-    if(low < 1500){ low = 1500; high = 2400; }
+  let low = Math.round((base * svcRate * plan) / 100) * 100;
+  let high = Math.round((low * 1.42) / 100) * 100;
+  if(low < 1500){ low = 1500; high = 2400; }
 
-    const fmt = n => 'NPR ' + n.toLocaleString('en-IN');
-    document.getElementById('estPrice').textContent = `${fmt(low)} – ${fmt(high)}`;
+  const fmt = n => 'NPR ' + n.toLocaleString('en-IN');
+  const priceEl = document.getElementById('estPrice');
+  if(priceEl) priceEl.textContent = `${fmt(low)} – ${fmt(high)}`;
 
-    const propLabel = form.prop.options[form.prop.selectedIndex].text;
-    const sizeLabel = form.size.options[form.size.selectedIndex].text;
-    const svcLabel = form.service.options[form.service.selectedIndex].text;
-    const planLabel = form.plan.options[form.plan.selectedIndex].text;
+  const propLabel = form.prop.options[form.prop.selectedIndex].text;
+  const sizeLabel = form.size.options[form.size.selectedIndex].text;
+  const svcLabel = form.service.options[form.service.selectedIndex].text;
+  const planLabel = form.plan.options[form.plan.selectedIndex].text;
 
-    const bd = document.getElementById('estBreakdown');
-    if(bd){
-      bd.innerHTML = `
-        <li><span>Property</span><strong>${propLabel}</strong></li>
-        <li><span>Size / Scope</span><strong>${sizeLabel}</strong></li>
-        <li><span>Service</span><strong>${svcLabel}</strong></li>
-        <li><span>Plan</span><strong>${planLabel}</strong></li>
-      `;
-    }
-
-    const waBtn = document.getElementById('estWaBtn');
-    if(waBtn){
-      const msg = `Hello Earthy Pest Services Nepal, I used your estimator:\n- Property: ${propLabel}\n- Size: ${sizeLabel}\n- Service: ${svcLabel}\n- Plan: ${planLabel}\n- Estimate shown: ${fmt(low)} – ${fmt(high)}\nPlease confirm after free inspection.`;
-      waBtn.href = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
-    }
+  const bd = document.getElementById('estBreakdown');
+  if(bd){
+    const lang = localStorage.getItem('ep_lang') || 'en';
+    const labels = lang === 'ne'
+      ? ['सम्पत्ति','आकार','सेवा','योजना']
+      : ['Property','Size / Scope','Service','Plan'];
+    bd.innerHTML = `
+      <li><span>${labels[0]}</span><strong>${propLabel}</strong></li>
+      <li><span>${labels[1]}</span><strong>${sizeLabel}</strong></li>
+      <li><span>${labels[2]}</span><strong>${svcLabel}</strong></li>
+      <li><span>${labels[3]}</span><strong>${planLabel}</strong></li>
+    `;
   }
 
-  form.addEventListener('input', compute);
-  form.addEventListener('submit', e => { e.preventDefault(); compute(); });
-  compute();
+  const waBtn = document.getElementById('estWaBtn');
+  if(waBtn){
+    const msg = `Hello Earthy Pest Services Nepal, I used your estimator:\n- Property: ${propLabel}\n- Size: ${sizeLabel}\n- Service: ${svcLabel}\n- Plan: ${planLabel}\n- Estimate shown: ${fmt(low)} – ${fmt(high)}\nPlease confirm after free inspection.`;
+    waBtn.href = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+  }
+}
+
+function initEstimator(){
+  const form = document.getElementById('estForm');
+  if(!form) return;
+  form.addEventListener('input', computeEstimate);
+  form.addEventListener('submit', e => { e.preventDefault(); computeEstimate(); });
+  computeEstimate();
 }
 
 // ---------- Pest Explorer ----------
@@ -187,31 +216,37 @@ const PEST_DATA = {
   }
 };
 
-function initPestExplorer(){
+function renderPest(key){
   const panel = document.getElementById('pestPanel');
   if(!panel) return;
-  function render(key){
-    const lang = localStorage.getItem('ep_lang') || 'en';
-    const d = PEST_DATA[key][lang];
-    panel.innerHTML = `
-      <h3>${d.title}</h3>
-      <p style="font-size:.86rem;color:var(--muted);margin:4px 0 12px">${d.sub}</p>
-      <span style="display:inline-block;font-size:.72rem;font-weight:800;padding:4px 11px;border-radius:99px;background:#FFF2E5;color:#B85B00;margin-bottom:14px">${d.risk}</span>
-      <p style="font-size:.93rem;margin-bottom:16px">${d.desc}</p>
-      <div class="pest-metrics">${d.metrics.map(m=>`<div class="pm-box"><span>${m[0]}</span><strong>${m[1]}</strong></div>`).join('')}</div>
-      <ul class="pest-steps">${d.steps.map(s=>`<li>${s}</li>`).join('')}</ul>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a href="/contact/" class="btn btn-primary btn-sm" data-en="Book Treatment" data-ne="उपचार बुक गर्नुहोस्">${lang==='ne'?'उपचार बुक गर्नुहोस्':'Book Treatment'}</a>
-      </div>`;
-  }
+  window.__activePest = key;
+  const lang = localStorage.getItem('ep_lang') || 'en';
+  const d = PEST_DATA[key][lang];
+  const btnText = lang === 'ne' ? 'उपचार बुक गर्नुहोस्' : 'Book Treatment';
+  const waText = lang === 'ne' ? 'ह्वाट्सएपमा सोध्नुहोस्' : 'Ask on WhatsApp';
+  panel.innerHTML = `
+    <h3>${d.title}</h3>
+    <p style="font-size:.86rem;color:var(--muted);margin:4px 0 12px">${d.sub}</p>
+    <span style="display:inline-block;font-size:.72rem;font-weight:800;padding:4px 11px;border-radius:99px;background:#FFF2E5;color:#B85B00;margin-bottom:14px">${d.risk}</span>
+    <p style="font-size:.93rem;margin-bottom:16px">${d.desc}</p>
+    <div class="pest-metrics">${d.metrics.map(m=>`<div class="pm-box"><span>${m[0]}</span><strong>${m[1]}</strong></div>`).join('')}</div>
+    <ul class="pest-steps">${d.steps.map(s=>`<li>${s}</li>`).join('')}</ul>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="/contact/" class="btn btn-primary btn-sm">${btnText}</a>
+      <a href="https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent('Hello Earthy Pest Services Nepal, I need help with: ' + d.title)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">${waText}</a>
+    </div>`;
+}
+
+function initPestExplorer(){
+  if(!document.getElementById('pestPanel')) return;
   document.querySelectorAll('.pest-tab').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.pest-tab').forEach(b=>b.classList.remove('active'));
       btn.classList.add('active');
-      render(btn.dataset.pest);
+      renderPest(btn.dataset.pest);
     });
   });
-  render('termite');
+  renderPest('termite');
 }
 
 // ---------- UI Init ----------
@@ -222,7 +257,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initEstimator();
   initPestExplorer();
 
-  // Mobile Menu
   const burger = document.getElementById('burger');
   const navLinks = document.getElementById('navLinks');
   if(burger && navLinks){
@@ -231,7 +265,6 @@ document.addEventListener('DOMContentLoaded', () => {
       navLinks.classList.toggle('mobile');
     });
   }
-  // FAQ
   document.querySelectorAll('.faq-q').forEach(btn => {
     btn.addEventListener('click', () => {
       const item = btn.parentElement;
@@ -239,7 +272,6 @@ document.addEventListener('DOMContentLoaded', () => {
       item.classList.toggle('open');
     });
   });
-  // Reveal
   const io = new IntersectionObserver(entries => {
     entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
   }, {threshold:0.1});
